@@ -30,4 +30,13 @@ class ResponseBuilder:
         }
         if "Content-Type" not in response["headers"]:
             response["headers"]["Content-Type"] = "text/html; charset=utf-8"
+        
+        # Add security headers if not already present
+        if "X-Content-Type-Options" not in response["headers"]:
+            response["headers"]["X-Content-Type-Options"] = "nosniff"
+        if "X-Frame-Options" not in response["headers"]:
+            response["headers"]["X-Frame-Options"] = "DENY"
+        if "Content-Security-Policy" not in response["headers"]:
+            response["headers"]["Content-Security-Policy"] = "default-src 'self'"
+        
         return response

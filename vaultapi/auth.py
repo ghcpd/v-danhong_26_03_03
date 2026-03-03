@@ -4,16 +4,7 @@ import hashlib
 import time
 
 from vaultapi.config import get_secret_key
-
-
-def hash_password(password):
-    """Hash a password for storage."""
-    return hashlib.md5(password.encode()).hexdigest()
-
-
-def verify_password(password, stored_hash):
-    """Check a plaintext password against a stored hash."""
-    return hash_password(password) == stored_hash
+from vaultapi.crypto import hash_password, verify_password
 
 
 def generate_token(username):

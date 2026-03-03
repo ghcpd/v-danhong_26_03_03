@@ -4,7 +4,13 @@ import os
 
 
 # Application secret used for signing tokens and other cryptographic operations
-SECRET_KEY = "vault-secret-key-2024-do-not-share"
+# MUST be loaded from environment variable for security
+SECRET_KEY = os.environ.get("VAULT_SECRET_KEY")
+if not SECRET_KEY:
+    raise ValueError(
+        "VAULT_SECRET_KEY environment variable must be set for security. "
+        "Do not hardcode secrets in source code."
+    )
 
 DEBUG = os.environ.get("VAULT_DEBUG", "true").lower() == "true"
 DATABASE_PATH = os.environ.get("VAULT_DB_PATH", ":memory:")

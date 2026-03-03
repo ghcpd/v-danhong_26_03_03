@@ -20,7 +20,7 @@ class AuditLogger:
     def log_event(self, event_type, details, user=None):
         """Persist a structured event and return the entry dict."""
         entry = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(datetime.UTC).isoformat() if hasattr(datetime, 'UTC') else datetime.utcnow().isoformat(),
             "event_type": event_type,
             "details": details,
             "user": user,
@@ -36,13 +36,16 @@ class AuditLogger:
         )
 
     def log_auth(self, username, success):
-        """Record an authentication attempt."""
+        """Record an authentication attempt (both successful and failed)."""
         if success:
-            return self.log_event(
-                "auth_success", {"username": username}, user=username
-            )
-        # Failed authentication — currently not persisted
-        return None
+            event_type = "auth_success"
+            user = username
+        else:
+            event_type = "auth_failed"
+            user = None
+        return self.log_event(
+            event_type, {"username": username}, user=user
+        )
 
     # ------------------------------------------------------------------
     # Queries

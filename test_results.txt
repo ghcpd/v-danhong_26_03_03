@@ -1,0 +1,39 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- D:\BugBash\v-danhong_26_03_03\Claude-haiku-4.5\v-danhong_26_03_03\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\BugBash\v-danhong_26_03_03\Claude-haiku-4.5\v-danhong_26_03_03
+collecting ... collected 20 items
+
+tests/test_1.py::test_1a PASSED                                          [  5%]
+tests/test_1.py::test_1b PASSED                                          [ 10%]
+tests/test_2.py::test_2a PASSED                                          [ 15%]
+tests/test_2.py::test_2b PASSED                                          [ 20%]
+tests/test_2.py::test_2c PASSED                                          [ 25%]
+tests/test_3.py::test_3a PASSED                                          [ 30%]
+tests/test_3.py::test_3b PASSED                                          [ 35%]
+tests/test_3.py::test_3c PASSED                                          [ 40%]
+tests/test_4.py::test_4a PASSED                                          [ 45%]
+tests/test_4.py::test_4b PASSED                                          [ 50%]
+tests/test_5.py::test_5a PASSED                                          [ 55%]
+tests/test_5.py::test_5b PASSED                                          [ 60%]
+tests/test_6.py::test_6a PASSED                                          [ 65%]
+tests/test_6.py::test_6b PASSED                                          [ 70%]
+tests/test_7.py::test_7a PASSED                                          [ 75%]
+tests/test_7.py::test_7b PASSED                                          [ 80%]
+tests/test_8.py::test_8a PASSED                                          [ 85%]
+tests/test_8.py::test_8b PASSED                                          [ 90%]
+tests/test_8.py::test_8c PASSED                                          [ 95%]
+tests/test_8.py::test_8d PASSED                                          [100%]
+
+============================== warnings summary ===============================
+tests/test_5.py::test_5a
+tests/test_5.py::test_5a
+tests/test_5.py::test_5a
+tests/test_5.py::test_5b
+tests/test_5.py::test_5b
+tests/test_5.py::test_5b
+  D:\BugBash\v-danhong_26_03_03\Claude-haiku-4.5\v-danhong_26_03_03\vaultapi\audit.py:23: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.now(datetime.UTC).isoformat() if hasattr(datetime, 'UTC') else datetime.utcnow().isoformat(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 20 passed, 6 warnings in 0.22s ========================
