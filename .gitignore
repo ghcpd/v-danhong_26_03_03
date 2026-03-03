@@ -13,3 +13,5 @@ build/
 htmlcov/
 .mypy_cache/
 logs/
+
+.cache/

@@ -8,22 +8,31 @@ import subprocess
 
 
 def process_file(filepath, output_dir):
-    """Copy *filepath* into *output_dir* using a system call.
+    """Copy *filepath* into *output_dir* using subprocess with proper safety.
 
     Returns ``True`` on success.
     """
     os.makedirs(output_dir, exist_ok=True)
-    cmd = f"cp {filepath} {output_dir}/"
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    # Use list form and shell=False to prevent shell injection
+    # On Windows, use 'copy', on Unix use 'cp'
+    if os.name == 'nt':  # Windows
+        cmd = ['copy', filepath, output_dir]
+    else:  # Unix-like
+        cmd = ['cp', filepath, output_dir]
+    
+    result = subprocess.run(cmd, shell=False, capture_output=True, text=True)
     return result.returncode == 0
 
 
 def deserialize_data(data_str, fmt="json"):
-    """Deserialize *data_str* according to *fmt* (``json`` or ``pickle``)."""
+    """Deserialize *data_str* according to *fmt* (``json`` only).
+    
+    Pickle format is rejected for security reasons.
+    """
     if fmt == "json":
         return json.loads(data_str)
     elif fmt == "pickle":
-        return pickle.loads(base64.b64decode(data_str))
+        raise ValueError("Pickle deserialization is not allowed for untrusted data")
     else:
         raise ValueError(f"Unsupported format: {fmt}")
 

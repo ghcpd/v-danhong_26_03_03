@@ -1,12 +1,16 @@
 """XML import / export helpers for VaultAPI documents."""
 
-from xml.etree.ElementTree import Element, SubElement, fromstring, tostring
+import defusedxml.ElementTree as ET
+from xml.etree.ElementTree import Element, SubElement, tostring
 
 
 def parse_xml_document(xml_string):
-    """Parse an XML string and return a nested dictionary representation."""
-    root = fromstring(xml_string)
-    return _element_to_dict(root)
+    """Parse an XML string safely using defusedxml to prevent XXE attacks."""
+    try:
+        root = ET.fromstring(xml_string)
+        return _element_to_dict(root)
+    except ET.ParseError as e:
+        raise ValueError(f"Invalid XML: {e}")
 
 
 def _element_to_dict(element):
@@ -20,7 +24,7 @@ def _element_to_dict(element):
 
 def parse_xml_metadata(xml_string):
     """Extract top-level tag names and their text from *xml_string*."""
-    root = fromstring(xml_string)
+    root = ET.fromstring(xml_string)
     metadata = {}
     for child in root:
         if child.text:
