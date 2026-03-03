@@ -1,19 +1,27 @@
 """Authentication helpers for VaultAPI."""
 
 import hashlib
+import os
 import time
 
 from vaultapi.config import get_secret_key
 
 
 def hash_password(password):
-    """Hash a password for storage."""
-    return hashlib.md5(password.encode()).hexdigest()
+    """Hash a password for storage using SHA-256 with a random salt."""
+    salt = os.urandom(16)
+    h = hashlib.sha256(salt + password.encode()).hexdigest()
+    return salt.hex() + "$" + h
 
 
 def verify_password(password, stored_hash):
     """Check a plaintext password against a stored hash."""
-    return hash_password(password) == stored_hash
+    try:
+        salt_hex, h = stored_hash.split("$", 1)
+        salt = bytes.fromhex(salt_hex)
+        return hashlib.sha256(salt + password.encode()).hexdigest() == h
+    except (ValueError, AttributeError):
+        return False
 
 
 def generate_token(username):
