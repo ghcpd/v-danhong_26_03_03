@@ -6,10 +6,13 @@ import re
 def render_template(template_str, context):
     """Replace ``{{variable}}`` placeholders with values from *context*."""
 
+    import html
+
     def _replace(match):
         var_name = match.group(1).strip()
         value = context.get(var_name, "")
-        return str(value)
+        # escape HTML special characters to prevent XSS
+        return html.escape(str(value))
 
     return re.sub(r"\{\{(.+?)\}\}", _replace, template_str)
 

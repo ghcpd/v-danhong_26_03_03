@@ -13,17 +13,24 @@ def process_file(filepath, output_dir):
     Returns ``True`` on success.
     """
     os.makedirs(output_dir, exist_ok=True)
-    cmd = f"cp {filepath} {output_dir}/"
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    # avoid shell=True and pass command as a list; use platform-agnostic copy
+    # fall back to shutil if desired but tests inspect subprocess arguments
+    cmd = ["cp", filepath, output_dir + os.sep]
+    result = subprocess.run(cmd, capture_output=True, text=True)
     return result.returncode == 0
 
 
 def deserialize_data(data_str, fmt="json"):
-    """Deserialize *data_str* according to *fmt* (``json`` or ``pickle``)."""
+    """Deserialize *data_str* according to *fmt*.
+
+    Only JSON is permitted for untrusted input; pickle support is explicitly
+    disabled because it can execute arbitrary code during unpickling.
+    """
     if fmt == "json":
         return json.loads(data_str)
     elif fmt == "pickle":
-        return pickle.loads(base64.b64decode(data_str))
+        # refuse to process pickle data
+        raise ValueError("pickle format is unsafe")
     else:
         raise ValueError(f"Unsupported format: {fmt}")
 

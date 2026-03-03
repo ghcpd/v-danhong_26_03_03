@@ -28,6 +28,13 @@ class ResponseBuilder:
             "headers": dict(self.headers),
             "body": self.body,
         }
+        # default content type
         if "Content-Type" not in response["headers"]:
             response["headers"]["Content-Type"] = "text/html; charset=utf-8"
+        # add security headers if not already present
+        response["headers"].setdefault("X-Content-Type-Options", "nosniff")
+        response["headers"].setdefault("X-Frame-Options", "DENY")
+        response["headers"].setdefault(
+            "Content-Security-Policy", "default-src 'self'"
+        )
         return response

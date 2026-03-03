@@ -1,10 +1,14 @@
 """XML import / export helpers for VaultAPI documents."""
 
-from xml.etree.ElementTree import Element, SubElement, fromstring, tostring
+# defusedxml provides parsers that are safe against XXE and DOCTYPE attacks
+from defusedxml.ElementTree import fromstring, tostring
+from xml.etree.ElementTree import Element, SubElement
 
 
 def parse_xml_document(xml_string):
     """Parse an XML string and return a nested dictionary representation."""
+    # defusedxml will raise an exception if dangerous constructs such as
+    # DOCTYPE or external entities are present.
     root = fromstring(xml_string)
     return _element_to_dict(root)
 
@@ -20,6 +24,7 @@ def _element_to_dict(element):
 
 def parse_xml_metadata(xml_string):
     """Extract top-level tag names and their text from *xml_string*."""
+    # using defusedxml's fromstring for the same security guarantees
     root = fromstring(xml_string)
     metadata = {}
     for child in root:

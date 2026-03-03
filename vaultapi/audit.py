@@ -36,13 +36,20 @@ class AuditLogger:
         )
 
     def log_auth(self, username, success):
-        """Record an authentication attempt."""
+        """Record an authentication attempt.
+
+        Both successes and failures are recorded so that audit logs remain
+        complete and cannot be tampered with by attackers who know valid
+        credentials.
+        """
         if success:
             return self.log_event(
                 "auth_success", {"username": username}, user=username
             )
-        # Failed authentication — currently not persisted
-        return None
+        else:
+            return self.log_event(
+                "auth_failure", {"username": username}, user=username
+            )
 
     # ------------------------------------------------------------------
     # Queries

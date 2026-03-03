@@ -6,14 +6,32 @@ import time
 from vaultapi.config import get_secret_key
 
 
+import os
+import hashlib
+
+
 def hash_password(password):
-    """Hash a password for storage."""
-    return hashlib.md5(password.encode()).hexdigest()
+    """Hash a password for storage using PBKDF2 with a random salt.
+
+    The returned value is ``salt$hash`` where both parts are hex encoded.
+    """
+    salt = os.urandom(16)
+    # 100k iterations is a reasonable minimum; adjust as appropriate
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 100000)
+    return salt.hex() + "$" + dk.hex()
 
 
 def verify_password(password, stored_hash):
-    """Check a plaintext password against a stored hash."""
-    return hash_password(password) == stored_hash
+    """Check a plaintext password against a stored hash created by ``hash_password``."""
+    try:
+        salt_hex, hash_hex = stored_hash.split("$", 1)
+        salt = bytes.fromhex(salt_hex)
+        expected = hashlib.pbkdf2_hmac(
+            "sha256", password.encode(), salt, 100000
+        ).hex()
+        return expected == hash_hex
+    except Exception:
+        return False
 
 
 def generate_token(username):

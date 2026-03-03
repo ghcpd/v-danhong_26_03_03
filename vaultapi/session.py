@@ -32,10 +32,17 @@ class SessionManager:
 
         token = auth_func(username, password)
         if token:
-            self.sessions[session_id]["authenticated"] = True
-            self.sessions[session_id]["user"] = username
-            self.sessions[session_id]["token"] = token
-            return session_id
+            # regenerate session identifier to prevent fixation attacks
+            old_data = self.sessions.pop(session_id, {})
+            new_id = generate_session_token()
+            # preserve any session data if necessary
+            self.sessions[new_id] = {
+                "authenticated": True,
+                "user": username,
+                "token": token,
+                "data": old_data.get("data", {}),
+            }
+            return new_id
         return None
 
     def logout(self, session_id):

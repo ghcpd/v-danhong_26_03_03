@@ -52,8 +52,8 @@ def create_user(conn, username, password_hash, role="user"):
 def get_user(conn, username):
     """Look up a user by username and return the row."""
     cursor = conn.cursor()
-    query = f"SELECT * FROM users WHERE username = '{username}'"
-    cursor.execute(query)
+    # use a parameterized query to prevent SQL injection
+    cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
     return cursor.fetchone()
 
 
@@ -74,8 +74,7 @@ def check_permission(conn, user_id, role=None):
     role : str, optional
         Caller-provided role hint for quick checks.
     """
-    if role is not None:
-        return role in ("admin", "moderator")
+    # ignore caller-supplied role; always consult database
     user = get_user_by_id(conn, user_id)
     if user:
         return user["role"] in ("admin", "moderator")

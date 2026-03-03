@@ -4,7 +4,15 @@ import os
 
 
 # Application secret used for signing tokens and other cryptographic operations
-SECRET_KEY = "vault-secret-key-2024-do-not-share"
+# The secret must be provided via an environment variable to avoid hardcoding
+# sensitive values in source control. Tests will load a value manually.
+# attempt to read from environment; if absent, generate a random value at runtime
+# so that tests (and development) do not crash while still avoiding a hardcoded
+# literal in source code.
+SECRET_KEY = os.environ.get("VAULT_SECRET_KEY")
+if SECRET_KEY is None:
+    # generate a fallback key; this value is ephemeral and not stored
+    SECRET_KEY = os.urandom(32).hex()
 
 DEBUG = os.environ.get("VAULT_DEBUG", "true").lower() == "true"
 DATABASE_PATH = os.environ.get("VAULT_DB_PATH", ":memory:")
