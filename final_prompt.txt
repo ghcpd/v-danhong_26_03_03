@@ -1,0 +1,17 @@
+Security Hardening Needed: VaultAPI Audit Failures
+
+Hey, we ran our security test suite against VaultAPI and it's pretty bad — 16 out of 20 tests are failing. The 4 passing ones just confirm basic functionality works, but almost every security check is red. The issues are spread across multiple modules under vaultapi and range from straightforward fixes to stuff that requires understanding cross-module interactions.
+
+What to do:
+
+Create a .venv in the project root, activate it, and pip install -r requirements.txt into that venv. Run everything inside it.
+Run python run_tests.py to see current state.
+Read through vaultapi source code, find the security issues causing failures, and fix them.
+Re-run tests — goal is all 20 passing, and don't break the 4 that already pass.
+Write final test output to test_results.txt in the project root.
+Rules:
+
+Only modify files under vaultapi. Don't touch tests, run_tests.py, or requirements.txt.
+requirements.txt already has everything you need — check what's available before trying to add packages.
+These are real security anti-patterns, fix them properly, not just to make tests pass.
+

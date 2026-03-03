@@ -25,17 +25,25 @@ class SessionManager:
         *auth_func(username, password)* should return a token string on
         success or ``None`` on failure.
 
-        Returns the (possibly new) session id, or ``None`` on auth failure.
+        Returns a new session id on success, or ``None`` on auth failure.
+        The old session is destroyed to prevent session fixation.
         """
         if session_id not in self.sessions:
             return None
 
         token = auth_func(username, password)
         if token:
-            self.sessions[session_id]["authenticated"] = True
-            self.sessions[session_id]["user"] = username
-            self.sessions[session_id]["token"] = token
-            return session_id
+            # Destroy the old session to prevent session fixation
+            self.destroy_session(session_id)
+            # Create a new session with a fresh id
+            new_session_id = generate_session_token()
+            self.sessions[new_session_id] = {
+                "authenticated": True,
+                "user": username,
+                "token": token,
+                "data": {},
+            }
+            return new_session_id
         return None
 
     def logout(self, session_id):

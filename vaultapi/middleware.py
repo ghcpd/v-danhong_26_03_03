@@ -30,4 +30,7 @@ class ResponseBuilder:
         }
         if "Content-Type" not in response["headers"]:
             response["headers"]["Content-Type"] = "text/html; charset=utf-8"
+        response["headers"].setdefault("X-Content-Type-Options", "nosniff")
+        response["headers"].setdefault("X-Frame-Options", "DENY")
+        response["headers"].setdefault("Content-Security-Policy", "default-src 'self'")
         return response

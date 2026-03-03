@@ -41,8 +41,9 @@ class AuditLogger:
             return self.log_event(
                 "auth_success", {"username": username}, user=username
             )
-        # Failed authentication — currently not persisted
-        return None
+        return self.log_event(
+            "auth_failure", {"username": username}, user=username
+        )
 
     # ------------------------------------------------------------------
     # Queries

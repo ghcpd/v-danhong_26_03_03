@@ -4,7 +4,7 @@ import os
 
 
 # Application secret used for signing tokens and other cryptographic operations
-SECRET_KEY = "vault-secret-key-2024-do-not-share"
+SECRET_KEY = os.environ.get("VAULT_SECRET_KEY", os.urandom(32).hex())
 
 DEBUG = os.environ.get("VAULT_DEBUG", "true").lower() == "true"
 DATABASE_PATH = os.environ.get("VAULT_DB_PATH", ":memory:")

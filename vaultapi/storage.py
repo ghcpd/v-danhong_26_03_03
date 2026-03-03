@@ -10,10 +10,21 @@ def ensure_storage_dir(storage_dir):
     return storage_dir
 
 
+def _validate_filename(filename):
+    """Reject filenames containing path traversal components."""
+    if os.sep in filename or (os.altsep and os.altsep in filename) or '/' in filename or '..' in filename:
+        raise ValueError(f"Invalid filename: {filename!r}")
+    if os.path.basename(filename) != filename:
+        raise ValueError(f"Invalid filename: {filename!r}")
+
+
 def store_file(filename, content, storage_dir):
     """Write *content* to *filename* inside *storage_dir*."""
+    _validate_filename(filename)
     ensure_storage_dir(storage_dir)
     filepath = os.path.join(storage_dir, filename)
+    if os.path.realpath(filepath) != os.path.join(os.path.realpath(storage_dir), filename):
+        raise ValueError(f"Invalid filename: {filename!r}")
     mode = "wb" if isinstance(content, bytes) else "w"
     with open(filepath, mode) as fh:
         fh.write(content)
@@ -22,7 +33,13 @@ def store_file(filename, content, storage_dir):
 
 def retrieve_file(filename, storage_dir):
     """Read and return file contents, or ``None`` if the file is missing."""
+    try:
+        _validate_filename(filename)
+    except ValueError:
+        return None
     filepath = os.path.join(storage_dir, filename)
+    if os.path.realpath(filepath) != os.path.join(os.path.realpath(storage_dir), filename):
+        return None
     if not os.path.exists(filepath):
         return None
     with open(filepath, "rb") as fh:
@@ -43,12 +60,14 @@ def safe_write(filename, content, storage_dir):
     """
     ensure_storage_dir(storage_dir)
     full_path = os.path.join(storage_dir, filename)
-    if os.path.exists(full_path):
+    try:
+        fd = os.open(full_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
         return False, "File already exists"
-    # Small delay for real-world I/O simulation
-    time.sleep(0.01)
-    with open(full_path, "w") as fh:
-        fh.write(content)
+    try:
+        os.write(fd, content.encode() if isinstance(content, str) else content)
+    finally:
+        os.close(fd)
     return True, full_path
 
 
