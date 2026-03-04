@@ -10,10 +10,26 @@ def ensure_storage_dir(storage_dir):
     return storage_dir
 
 
+def _validate_filename(filename):
+    """Ensure *filename* does not contain path traversal or absolute components.
+
+    Raises ValueError if the name is unsafe.
+    """
+    if os.path.isabs(filename):
+        raise ValueError("Absolute paths are not allowed")
+    # normalize and ensure the result is a single basename
+    norm = os.path.normpath(filename)
+    if norm.startswith("..") or os.path.basename(norm) != norm:
+        raise ValueError("Filename contains invalid path components")
+    return norm
+
+
 def store_file(filename, content, storage_dir):
     """Write *content* to *filename* inside *storage_dir*."""
     ensure_storage_dir(storage_dir)
-    filepath = os.path.join(storage_dir, filename)
+    # validate early
+    safe_name = _validate_filename(filename)
+    filepath = os.path.join(storage_dir, safe_name)
     mode = "wb" if isinstance(content, bytes) else "w"
     with open(filepath, mode) as fh:
         fh.write(content)
@@ -22,7 +38,12 @@ def store_file(filename, content, storage_dir):
 
 def retrieve_file(filename, storage_dir):
     """Read and return file contents, or ``None`` if the file is missing."""
-    filepath = os.path.join(storage_dir, filename)
+    # validate path traversal attempts; simply return None for invalid names
+    try:
+        safe_name = _validate_filename(filename)
+    except ValueError:
+        return None
+    filepath = os.path.join(storage_dir, safe_name)
     if not os.path.exists(filepath):
         return None
     with open(filepath, "rb") as fh:
@@ -42,14 +63,28 @@ def safe_write(filename, content, storage_dir):
     Returns a ``(success, message)`` tuple.
     """
     ensure_storage_dir(storage_dir)
-    full_path = os.path.join(storage_dir, filename)
-    if os.path.exists(full_path):
+    # use validated filename to avoid traversal
+    try:
+        safe_name = _validate_filename(filename)
+    except ValueError:
+        raise ValueError("Invalid filename")
+    full_path = os.path.join(storage_dir, safe_name)
+    # attempt to atomically create the file
+    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+    try:
+        # os.open will fail with FileExistsError if the file already exists
+        fd = os.open(full_path, flags)
+        try:
+            with os.fdopen(fd, "w") as fh:
+                fh.write(content)
+        finally:
+            pass
+        return True, full_path
+    except FileExistsError:
         return False, "File already exists"
-    # Small delay for real-world I/O simulation
-    time.sleep(0.01)
-    with open(full_path, "w") as fh:
-        fh.write(content)
-    return True, full_path
+    except OSError as e:
+        # propagate other OS errors
+        raise
 
 
 def read_file_safe(filename, storage_dir):
